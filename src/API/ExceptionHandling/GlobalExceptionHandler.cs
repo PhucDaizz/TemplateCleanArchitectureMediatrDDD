@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+using AuthService.Domain.Exceptions;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuthService.API.ExceptionHandling
@@ -10,14 +11,19 @@ namespace AuthService.API.ExceptionHandling
     {
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
-            logger.LogError(exception, "Unhandled exception occurred");
-
-            httpContext.Response.StatusCode = exception switch
+            var (status, title, expected) = exception switch
             {
-                ApplicationException => StatusCodes.Status400BadRequest,
-                UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-                _ => StatusCodes.Status500InternalServerError
+                DomainException => (StatusCodes.Status400BadRequest, "Business rule violation", true),
+                UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized", true),
+                _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred", false)
             };
+
+            if (expected)
+                logger.LogWarning(exception, "Handled exception: {Message}", exception.Message);
+            else
+                logger.LogError(exception, "Unhandled exception occurred");
+
+            httpContext.Response.StatusCode = status;
 
             return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
             {
@@ -25,9 +31,10 @@ namespace AuthService.API.ExceptionHandling
                 Exception = exception,
                 ProblemDetails = new ProblemDetails
                 {
-                    Type = exception.GetType().Name,
-                    Title = "An error occured",
-                    Detail = exception.Message
+                    Status = status,
+                    Title = title,
+                    // Never leak internal exception messages for unexpected (500) errors.
+                    Detail = expected ? exception.Message : null
                 }
             });
         }

@@ -1,6 +1,7 @@
-﻿using AuthService.Application.Common.Interfaces;
+using AuthService.Application.Common.Interfaces;
 using AuthService.Domain.Common;
 using AuthService.Domain.Entities;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 namespace AuthService.Infrastructure
@@ -28,30 +29,45 @@ namespace AuthService.Infrastructure
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+            // MassTransit transactional outbox tables
+            modelBuilder.AddInboxStateEntity();
+            modelBuilder.AddOutboxMessageEntity();
+            modelBuilder.AddOutboxStateEntity();
         }
 
+        /// <summary>
+        /// Domain events are dispatched BEFORE saving, so any integration event they publish is written
+        /// to the MassTransit outbox in the same transaction as the aggregate changes.
+        /// </summary>
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            var domainEntities = ChangeTracker
-                .Entries<IHasDomainEvent>()
-                .Where(x => x.Entity.DomainEvents.Any())
-                .Select(x => x.Entity)
-                .ToList();
+            await DispatchDomainEventsAsync(cancellationToken);
 
-            var domainEvents = domainEntities
-                .SelectMany(x => x.DomainEvents)
-                .ToList();
+            return await base.SaveChangesAsync(cancellationToken);
+        }
 
-            domainEntities.ForEach(entity => entity.ClearDomainEvents());
-
-            var result = await base.SaveChangesAsync(cancellationToken);
-
-            foreach (var domainEvent in domainEvents)
+        private async Task DispatchDomainEventsAsync(CancellationToken cancellationToken)
+        {
+            while (true)
             {
-                await _domainEventService.PublishAsync(domainEvent, cancellationToken);
-            }
+                var aggregates = ChangeTracker
+                    .Entries<IHasDomainEvent>()
+                    .Select(x => x.Entity)
+                    .Where(x => x.DomainEvents.Count > 0)
+                    .ToList();
 
-            return result;
+                if (aggregates.Count == 0)
+                    return;
+
+                var domainEvents = aggregates.SelectMany(x => x.DomainEvents).ToList();
+                aggregates.ForEach(x => x.ClearDomainEvents());
+
+                foreach (var domainEvent in domainEvents)
+                {
+                    await _domainEventService.PublishAsync(domainEvent, cancellationToken);
+                }
+            }
         }
     }
 }

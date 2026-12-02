@@ -1,4 +1,4 @@
-﻿using AuthService.Application.Common.Interfaces;
+using AuthService.Application.Common.Interfaces;
 using AuthService.Domain.Events;
 using MediatR;
 using Shared.Contracts.Events;
@@ -20,6 +20,7 @@ namespace AuthService.Application.Features.Article.EventHandlers
             {
                 ArticleId = domainEvent.Id,
                 Title = domainEvent.Title,
+                TotalSections = domainEvent.TotalSections,
                 AuthorEmail = domainEvent.AuthorEmail,
                 PublishedAt = domainEvent.PublishedAt ?? DateTime.UtcNow
             };

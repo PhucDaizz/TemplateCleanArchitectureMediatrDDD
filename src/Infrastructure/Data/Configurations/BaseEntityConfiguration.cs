@@ -1,4 +1,4 @@
-﻿using AuthService.Domain.Common;
+using AuthService.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,8 +24,6 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.UpdatedBy)
                    .HasMaxLength(450)
                    .IsRequired(false);
-
-            builder.Ignore(e => e.DomainEvents);
         }
     }
 }

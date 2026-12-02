@@ -1,6 +1,6 @@
-﻿using Shared.Contracts.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Shared.Contracts.Events;
 
 namespace AuthService.Infrastructure.BackgroundJobs.Consumer
 {
@@ -13,16 +13,14 @@ namespace AuthService.Infrastructure.BackgroundJobs.Consumer
             _logger = logger;
         }
 
-        public async Task Consume(ConsumeContext<UserRegisteredEvent> context)
+        public Task Consume(ConsumeContext<UserRegisteredEvent> context)
         {
             var message = context.Message;
 
-            _logger.LogInformation("===> [RabbitMQ Received] Đã nhận sự kiện UserRegisteredEvent cho User: {Email} (ID: {UserId})",
-                message.Email, message.UserId);
+            _logger.LogInformation("Received UserRegisteredEvent for {Email} (UserId: {UserId})", message.Email, message.UserId);
 
-            await Task.Delay(500);
-
-            _logger.LogInformation("===> [Email Service] Đã gửi email chào mừng thành công cho {FullName}!", message.FullName);
+            // Replace with a real welcome-email flow when building on this template.
+            return Task.CompletedTask;
         }
     }
 }

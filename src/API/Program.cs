@@ -7,21 +7,21 @@ namespace AuthService.API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllers();
             builder.Services.AddCustomExceptionHandling();
-
             builder.Services.AddHealthChecks();
-
             builder.Services.AddAuthenticationAndAuthorization(builder.Configuration);
 
             builder.AddDependencies();
             builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddApplication();
+
             var app = builder.Build();
+
+            await app.ApplyMigrationsIfEnabledAsync();
 
             app.UseExceptionHandler();
 
@@ -29,8 +29,9 @@ namespace AuthService.API
 
             app.UseHttpsRedirection();
 
-            app.MapHealthChecks("/health"); 
+            app.MapHealthChecks("/health");
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();

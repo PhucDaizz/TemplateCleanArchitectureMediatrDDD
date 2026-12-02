@@ -1,8 +1,9 @@
-﻿using AuthService.Application.Features.Article.Commands.CreateArticle;
+using AuthService.Application.Features.Article.Commands.CreateArticle;
 using AuthService.Application.Features.Article.Commands.CreateArticleDapper;
 using AuthService.Application.Features.Article.Commands.PublishArticle;
 using AuthService.Application.Features.Article.Queries.GetArticleById;
 using AuthService.Application.Features.Article.Queries.GetPublishedArticles;
+using AuthService.Application.DTOs;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,10 +12,8 @@ namespace AuthService.API.Controllers
     /// <summary>
     /// Controller quản lý bài viết (Articles)
     /// </summary>
-    [Route("api/[controller]")]
-    [ApiController]
     [Produces("application/json")]
-    public class ArticlesController : ControllerBase
+    public class ArticlesController : ApiControllerBase
     {
         private readonly IMediator _mediator;
 
@@ -30,8 +29,8 @@ namespace AuthService.API.Controllers
         /// <returns>Thông tin chi tiết bài viết</returns>
         /// <response code="200">Trả về thông tin bài viết</response>
         /// <response code="404">Không tìm thấy bài viết</response>
-        [HttpGet("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType<ArticleDetailDto>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -39,7 +38,7 @@ namespace AuthService.API.Controllers
             var result = await _mediator.Send(query);
 
             if (!result.IsSuccess)
-                return NotFound(result.Error);
+                return ToProblem(result.Error);
 
             return Ok(result.Value);
         }
@@ -62,7 +61,7 @@ namespace AuthService.API.Controllers
             var result = await _mediator.Send(query);
 
             if (!result.IsSuccess)
-                return BadRequest(result.Error);
+                return ToProblem(result.Error);
 
             return Ok(result.Value);
         }
@@ -75,14 +74,14 @@ namespace AuthService.API.Controllers
         /// <response code="201">Tạo bài viết thành công</response>
         /// <response code="400">Dữ liệu đầu vào không hợp lệ</response>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType<ArticleDto>(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> Create([FromBody] CreateArticleCommand command)
         {
             var result = await _mediator.Send(command);
 
             if (!result.IsSuccess)
-                return BadRequest(result.Error);
+                return ToProblem(result.Error);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
         }
@@ -95,14 +94,14 @@ namespace AuthService.API.Controllers
         /// <response code="201">Tạo bài viết thành công</response>
         /// <response code="400">Dữ liệu đầu vào không hợp lệ</response>
         [HttpPost("dapper")]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType<ArticleDto>(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateWithDapper([FromBody] CreateArticleDapperCommand command)
         {
             var result = await _mediator.Send(command);
 
             if (!result.IsSuccess)
-                return BadRequest(result.Error);
+                return ToProblem(result.Error);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
         }
@@ -115,8 +114,8 @@ namespace AuthService.API.Controllers
         /// <response code="200">Xuất bản bài viết thành công</response>
         /// <response code="404">Không tìm thấy bài viết</response>
         /// <response code="400">Có lỗi xảy ra khi xuất bản</response>
-        [HttpPut("{id}/publish")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [HttpPut("{id:guid}/publish")]
+        [ProducesResponseType<ArticleDto>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> Publish(Guid id)
@@ -125,7 +124,7 @@ namespace AuthService.API.Controllers
             var result = await _mediator.Send(command);
 
             if (!result.IsSuccess)
-                return BadRequest(result.Error);
+                return ToProblem(result.Error);
 
             return Ok(result.Value);
         }

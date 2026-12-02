@@ -2,7 +2,7 @@
 
 namespace AuthService.Domain.Repositories
 {
-    public interface ISubcriberRepository: IRepository<Subscriber>
+    public interface ISubscriberRepository: IRepository<Subscriber>
     {
     }
 }

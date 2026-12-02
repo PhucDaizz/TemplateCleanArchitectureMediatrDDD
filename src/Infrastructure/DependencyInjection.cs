@@ -1,4 +1,4 @@
-﻿using AuthService.Application.Common.Interfaces;
+using AuthService.Application.Common.Interfaces;
 using AuthService.Application.Common.Interfaces.Repository;
 using AuthService.Domain.Repositories;
 using AuthService.Infrastructure.Data;
@@ -24,13 +24,19 @@ namespace AuthService.Infrastructure
 
             services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
-            var rabbitMQConfig = configuration.GetSection("RabbitMQ").Get<RabbitMQSetting>();
+            var rabbitMQConfig = configuration.GetSection("RabbitMQ").Get<RabbitMQSetting>() ?? new RabbitMQSetting();
             services.AddMassTransit(cfg =>
             {
+                cfg.AddEntityFrameworkOutbox<ApplicationDbContext>(outbox =>
+                {
+                    outbox.UseSqlServer();
+                    outbox.UseBusOutbox();
+                });
+
                 cfg.AddConsumers(typeof(DependencyInjection).Assembly);
                 cfg.UsingRabbitMq((context, rabbitCfg) =>
                 {
-                    rabbitCfg.Host(rabbitMQConfig!.HostName, "/", h => {
+                    rabbitCfg.Host(rabbitMQConfig.HostName, (ushort)rabbitMQConfig.Port, rabbitMQConfig.VirtualHost, h => {
                         h.Username(rabbitMQConfig.UserName);
                         h.Password(rabbitMQConfig.Password);
                     });
@@ -46,7 +52,7 @@ namespace AuthService.Infrastructure
             services.AddSingleton<ISqlConnectionFactory, SqlConnectionFactory>();
 
             services.AddScoped<IArticleDapperRepository, ArticleDapperRepository>();
-            services.AddScoped<ISubcriberRepository, SubcriberRepository>();
+            services.AddScoped<ISubscriberRepository, SubscriberRepository>();
             services.AddScoped<IArticleRepository, ArticleRepository>();
 
             services.AddScoped<IDomainEventService, DomainEventService>();

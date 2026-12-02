@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
@@ -54,45 +54,12 @@ namespace AuthService.API.Extensions
 
                 options.Events = new JwtBearerEvents
                 {
-                    OnMessageReceived = context =>
-                    {
-                        if (context.Request.Query.TryGetValue("access_token", out var token))
-                        {
-                            context.Token = token;
-                        }
-                        else
-                        {
-                            var authHeader = context.Request.Headers["Authorization"].ToString();
-                            if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
-                            {
-                                context.Token = authHeader.Substring("Bearer ".Length).Trim();
-                            }
-                        }
-                        return Task.CompletedTask;
-                    },
-
                     OnAuthenticationFailed = context =>
                     {
-                        var logger = context.HttpContext.RequestServices.GetService<ILogger<Program>>();
-                        logger?.LogError($"Authentication failed: {context.Exception.Message}");
-                        return Task.CompletedTask;
-                    },
-
-                    OnTokenValidated = context =>
-                    {
-                        var principal = context.Principal;
-                        var userId = principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-
-                        if (string.IsNullOrEmpty(userId))
-                        {
-                            userId = principal?.FindFirstValue("sub");
-                        }
-
-                        if (string.IsNullOrEmpty(userId))
-                        {
-                            Console.WriteLine("CẢNH BÁO: Token hợp lệ nhưng không tìm thấy User ID!");
-                        }
-
+                        var logger = context.HttpContext.RequestServices
+                            .GetRequiredService<ILoggerFactory>()
+                            .CreateLogger("JwtBearer");
+                        logger.LogWarning(context.Exception, "JWT authentication failed");
                         return Task.CompletedTask;
                     }
                 };

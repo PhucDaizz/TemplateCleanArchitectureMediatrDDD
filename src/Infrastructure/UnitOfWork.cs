@@ -11,11 +11,11 @@ namespace AuthService.Infrastructure
         private readonly ApplicationDbContext _context;
         private IDbContextTransaction? _transaction;
         private readonly IArticleRepository _articleRepository; 
-        private readonly ISubcriberRepository _subcriberRepository;
+        private readonly ISubscriberRepository _subcriberRepository;
 
         public UnitOfWork(ApplicationDbContext context,
             IArticleRepository articleRepository,
-            ISubcriberRepository subcriberRepository)
+            ISubscriberRepository subcriberRepository)
         {
             _context = context;
             _articleRepository = articleRepository;
@@ -23,7 +23,7 @@ namespace AuthService.Infrastructure
         }
 
         public IArticleRepository ArticleRepository => _articleRepository;
-        public ISubcriberRepository SubcriberRepository => _subcriberRepository;
+        public ISubscriberRepository SubscriberRepository => _subcriberRepository;
 
         public IDbConnection Connection => _context.Database.GetDbConnection();
         public IDbTransaction? Transaction => _transaction?.GetDbTransaction();

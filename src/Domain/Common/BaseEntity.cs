@@ -1,36 +1,11 @@
-﻿namespace AuthService.Domain.Common
+namespace AuthService.Domain.Common
 {
-    public interface IHasDomainEvent
+    public abstract class BaseEntity<TId>
     {
-        IReadOnlyCollection<IDomainEvent> DomainEvents { get; }
-        void ClearDomainEvents();
-    }
-
-    public abstract class BaseEntity<TId>: IHasDomainEvent
-    {
-        public TId Id { get; set; } = default!;
+        public TId Id { get; protected set; } = default!;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
         public string? CreatedBy { get; set; }
         public string? UpdatedBy { get; set; }
-
-        private readonly List<IDomainEvent> _domainEvents = new();
-
-        public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
-
-        public void AddDomainEvent(IDomainEvent domainEvent)
-        {
-            _domainEvents.Add(domainEvent);
-        }
-
-        public void RemoveDomainEvent(IDomainEvent domainEvent)
-        {
-            _domainEvents.Remove(domainEvent);
-        }
-
-        public void ClearDomainEvents()
-        {
-            _domainEvents.Clear();
-        }
     }
 }

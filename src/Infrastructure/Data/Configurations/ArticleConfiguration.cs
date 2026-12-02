@@ -1,4 +1,4 @@
-﻿using AuthService.Domain.Entities;
+using AuthService.Domain.Entities;
 using AuthService.Domain.Enum;
 using Infrastructure.Data.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +13,8 @@ namespace AuthService.Infrastructure.Data.Configurations
             base.Configure(builder);
 
             builder.ToTable("Article");
+
+            builder.Ignore(x => x.DomainEvents);
 
             builder.Property(x => x.Id)
                 .ValueGeneratedNever();

@@ -1,4 +1,4 @@
-﻿using AuthService.Application.Common.Interfaces;
+using AuthService.Application.Common.Interfaces;
 using Shared.Contracts.Events;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,24 +9,31 @@ namespace AuthService.API.Controllers
     public class TestController : ControllerBase
     {
         private readonly IIntegrationEventService _eventService;
+        private readonly IApplicationDbContext _dbContext;
 
-        public TestController(IIntegrationEventService eventService)
+        public TestController(IIntegrationEventService eventService, IApplicationDbContext dbContext)
         {
             _eventService = eventService;
+            _dbContext = dbContext;
         }
 
         /// <summary>
-        /// test
+        /// Simple smoke-test endpoint.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>A greeting.</returns>
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public IActionResult Get()
         {
-            return Ok("Hello word!");
+            return Ok("Hello world!");
         }
 
+        /// <summary>
+        /// Publishes a sample UserRegisteredEvent through the transactional outbox.
+        /// </summary>
+        /// <param name="request">Email and full name of the user.</param>
+        /// <param name="cancellationToken">Request cancellation token.</param>
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] Application.DTOs.RegisterRequest request)
+        public async Task<IActionResult> Register([FromBody] Application.DTOs.RegisterRequest request, CancellationToken cancellationToken)
         {
             var userId = Guid.NewGuid();
 
@@ -38,10 +45,12 @@ namespace AuthService.API.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
-            await _eventService.PublishAsync(userRegisteredEvent);
+            await _eventService.PublishAsync(userRegisteredEvent, cancellationToken);
 
-            return Ok(new { Message = "Đăng ký thành công!", UserId = userId });
+            // With the bus outbox enabled, messages are only handed to RabbitMQ once the DbContext is saved.
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { Message = "Registered successfully!", UserId = userId });
         }
-
     }
 }

@@ -1,7 +1,7 @@
-﻿using AuthService.Application.Common.Interfaces;
+using AuthService.Application.Common.Errors;
+using AuthService.Application.Common.Interfaces;
 using AuthService.Application.Common.Response;
 using AuthService.Application.DTOs;
-using AuthService.Domain.Exceptions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,7 +20,6 @@ namespace AuthService.Application.Features.Article.Queries.GetArticleById
         {
             var article = await _context.ArticlesQuery
                 .AsNoTracking()
-                .Include(a => a.Sections)
                 .Where(a => a.Id == request.ArticleId)
                 .Select(a => new ArticleDetailDto
                 {
@@ -43,8 +42,8 @@ namespace AuthService.Application.Features.Article.Queries.GetArticleById
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (article == null)
-                throw new DomainException($"Article with Id {request.ArticleId} not found.");
+            if (article is null)
+                return Result.Failure<ArticleDetailDto>(ArticleErrors.NotFound(request.ArticleId));
 
             return Result.Success(article);
         }

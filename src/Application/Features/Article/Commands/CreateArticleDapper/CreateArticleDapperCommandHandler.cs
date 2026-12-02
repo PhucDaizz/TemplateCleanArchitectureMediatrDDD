@@ -1,12 +1,17 @@
-﻿using AuthService.Application.Common.Interfaces;
+using AuthService.Application.Common.Interfaces;
 using AuthService.Application.Common.Interfaces.Repository;
 using AuthService.Application.Common.Response;
 using AuthService.Application.DTOs;
+using AuthService.Application.Mappings;
 using MediatR;
 
 namespace AuthService.Application.Features.Article.Commands.CreateArticleDapper
 {
-    public class CreateArticleDapperCommandHandler : IRequestHandler<CreateArticleDapperCommand, Result<Domain.Entities.Article>>
+    /// <summary>
+    /// Sample of writing through Dapper (stored procedure) inside a unit-of-work transaction.
+    /// The aggregate is created via the domain factory for validation, but persisted only through Dapper.
+    /// </summary>
+    public class CreateArticleDapperCommandHandler : IRequestHandler<CreateArticleDapperCommand, Result<ArticleDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IArticleDapperRepository _articleDapperRepository;
@@ -17,30 +22,21 @@ namespace AuthService.Application.Features.Article.Commands.CreateArticleDapper
             _articleDapperRepository = articleDapperRepository;
         }
 
-        public async Task<Result<Domain.Entities.Article>> Handle(CreateArticleDapperCommand request, CancellationToken cancellationToken)
+        public async Task<Result<ArticleDto>> Handle(CreateArticleDapperCommand request, CancellationToken cancellationToken)
         {
+            var article = Domain.Entities.Article.Create(request.Title, request.AuthorEmail);
+            var dto = article.ToDto();
+
             await _unitOfWork.BeginTransactionAsync();
 
             try
             {
-                var article = Domain.Entities.Article.Create(request.Title, request.AuthorEmail);
-                await _unitOfWork.ArticleRepository.AddAsync(article, cancellationToken);
-                await _articleDapperRepository.InsertArticleAsync(new ArticleDto { 
-                    Id = article.Id,
-                    Title = request.Title,
-                    AuthorEmail = request.AuthorEmail,
-                    Status = article.Status.ToString(),
-                    PublishedAt = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-                });
-
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await _articleDapperRepository.InsertArticleAsync(dto, cancellationToken);
                 await _unitOfWork.CommitTransactionAsync();
 
-                return Result.Success(article);
+                return Result.Success(dto);
             }
-            catch (Exception)
+            catch
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 throw;

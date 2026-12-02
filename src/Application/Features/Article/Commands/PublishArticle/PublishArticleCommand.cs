@@ -1,9 +1,10 @@
-﻿using AuthService.Application.Common.Response;
+using AuthService.Application.Common.Response;
+using AuthService.Application.DTOs;
 using MediatR;
 
 namespace AuthService.Application.Features.Article.Commands.PublishArticle
 {
-    public class PublishArticleCommand : IRequest<Result<Domain.Entities.Article>>
+    public class PublishArticleCommand : IRequest<Result<ArticleDto>>
     {
         public PublishArticleCommand(Guid articleId)
         {

@@ -1,4 +1,4 @@
-﻿namespace AuthService.Application.Common.Response
+namespace AuthService.Application.Common.Response
 {
     public class Result
     {
@@ -52,12 +52,26 @@
         public static implicit operator Result<TValue>(TValue? value) => Create(value);
     }
 
-    public record Error(string Code, string Message)
+    public enum ErrorType
+    {
+        Failure,
+        Validation,
+        NotFound,
+        Conflict
+    }
+
+    public record Error(string Code, string Message, ErrorType Type = ErrorType.Failure)
     {
         public static readonly Error None = new(string.Empty, string.Empty);
 
         public static readonly Error NullValue = new("Error.NullValue", "The specified result value is null.");
 
         public static readonly Error ConditionNotMet = new("Error.ConditionNotMet", "The specified condition was not met.");
+
+        public static Error NotFound(string code, string message) => new(code, message, ErrorType.NotFound);
+
+        public static Error Validation(string code, string message) => new(code, message, ErrorType.Validation);
+
+        public static Error Conflict(string code, string message) => new(code, message, ErrorType.Conflict);
     }
 }

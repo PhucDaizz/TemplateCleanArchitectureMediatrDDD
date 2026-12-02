@@ -1,6 +1,44 @@
-@API_HostAddress = http://localhost:5257
+@API_HostAddress = http://localhost:5046
 
-GET {{API_HostAddress}}/weatherforecast/
+### Smoke test
+GET {{API_HostAddress}}/api/test
 Accept: application/json
 
-###
+### Health
+GET {{API_HostAddress}}/health
+
+### Create article
+POST {{API_HostAddress}}/api/articles
+Content-Type: application/json
+
+{
+  "title": "My first article",
+  "authorEmail": "author@example.com"
+}
+
+### Create article through Dapper (stored procedure)
+POST {{API_HostAddress}}/api/articles/dapper
+Content-Type: application/json
+
+{
+  "title": "Dapper article",
+  "authorEmail": "author@example.com"
+}
+
+### Get article (replace the id)
+GET {{API_HostAddress}}/api/articles/00000000-0000-0000-0000-000000000000
+
+### Publish article (replace the id)
+PUT {{API_HostAddress}}/api/articles/00000000-0000-0000-0000-000000000000/publish
+
+### List published articles
+GET {{API_HostAddress}}/api/articles/published?pageNumber=1&pageSize=10
+
+### Publish a sample UserRegisteredEvent
+POST {{API_HostAddress}}/api/test/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "fullName": "Sample User"
+}

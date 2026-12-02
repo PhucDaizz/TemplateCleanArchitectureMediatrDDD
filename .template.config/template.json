@@ -1,11 +1,13 @@
 {
   "$schema": "http://json.schemastore.org/template",
   "author": "Nguyen Phuc Dai",
-  "classifications": ["Web", "Microservice"],
+  "classifications": ["Web", "Microservice", "Clean Architecture", "DDD"],
   "name": "Clean Architecture Microservice (.NET)",
+  "description": "ASP.NET Core microservice: Clean Architecture, DDD, MediatR (CQRS), EF Core, Dapper, MassTransit/RabbitMQ.",
   "identity": "Dai.Templates.CleanService",
   "shortName": "clean-service",
   "sourceName": "AuthService",
+  "preferNameDirectory": true,
   "tags": {
     "language": "C#",
     "type": "project"
@@ -20,7 +22,8 @@
             "**/bin/**",
             "**/obj/**",
             "**/.idea/**",
-            "**/.vscode/**"
+            "**/.vscode/**",
+            "**/*.user"
           ]
         }
       ]

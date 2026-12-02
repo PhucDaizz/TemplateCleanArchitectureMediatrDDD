@@ -1,9 +1,9 @@
-﻿namespace AuthService.Domain.Enum
+namespace AuthService.Domain.Enum
 {
     public enum ArticleStatus
     {
-        Draf,
-        Published, 
+        Draft,
+        Published,
         Archived
     }
 }

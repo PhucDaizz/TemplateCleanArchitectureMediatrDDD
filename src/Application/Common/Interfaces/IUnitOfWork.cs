@@ -1,4 +1,4 @@
-﻿using AuthService.Domain.Repositories;
+using AuthService.Domain.Repositories;
 using System.Data;
 
 namespace AuthService.Application.Common.Interfaces
@@ -6,10 +6,10 @@ namespace AuthService.Application.Common.Interfaces
     public interface IUnitOfWork : IDisposable
     {
         IArticleRepository ArticleRepository { get; }
-        ISubcriberRepository SubcriberRepository { get; }  
+        ISubscriberRepository SubscriberRepository { get; }  
         
         IDbConnection Connection { get; }
-        IDbTransaction Transaction { get; }
+        IDbTransaction? Transaction { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
         Task BeginTransactionAsync();

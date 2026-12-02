@@ -13,6 +13,8 @@ namespace AuthService.Infrastructure.Data.Configurations
 
             builder.ToTable("Subscriber");
 
+            builder.Ignore(x => x.DomainEvents);
+
             builder.Property(x => x.Id)
                 .ValueGeneratedNever()
                 .HasColumnName("Id");
